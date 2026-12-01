@@ -55,7 +55,7 @@ source(here(dir, "functions.R"))
 ```{r, barrier.mesh}
 
 # High res coastal boundary from NOAA
-land.barrier <- read_sf(here(dir, "Data", "Shapefiles", "land.barrier.shp"))
+land.barrier <- read_sf(here(dir, "LandBarrier", "land.barrier.shp"))
 
 barrier2mld_42.5 <- readRDS(
   file = here(dir, "Final.Results",

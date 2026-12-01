@@ -290,9 +290,6 @@ plot(slice.mld2, col = viridis(100), # Number of colour levels
 plot(st_geometry(PacificCoast.wgs84 |> 
                    st_transform(crs = st_crs(st.mld2))),
      col = "#E1C699", border = "#ae8f60", lwd = 0.7, add = TRUE)
-plot(st_geometry(PCoastStates |>  
-                   st_transform(crs = st_crs(st.mld2))),
-     col = "#E1C699", border = "#ae8f60", lwd = 0.7, add = TRUE)
 
 # Add city names
 coords <- sf::st_coordinates(Populated10)
@@ -320,11 +317,9 @@ dev.off()
 
 # Input ROMS files
 
-fls <- list.files(
-  here(dir, "Data", "ROMS2", "Regridded"), 
-  pattern = "*\\_mld_hindcast_.*\\_masked_regrid.nc$",
+fls <- list.files(here::here(dir, "Data", "ROMS2", "Regridded"),
+  pattern = "mld_hindcast.*masked_regrid\\.nc$",
   full.names = TRUE)
-
 
 # Subfolder for masked output
 joined_subfolder <- here(dir, "Data", "ROMS2", "Regridded",
@@ -367,13 +362,13 @@ extract_roms_by_month <- function(f, year_subset) {
   # which corresponds to the row index of v_transects
   year_subset_with_id <- year_subset |>
     st_drop_geometry() |>
-    mutate(temp_ID = seq_len(n()))
+    mutate(temp_ID = dplyr::row_number())
   
   # 6. Calculate Diagnostics (Cells per Transect)
   # This counts how many ROMS cells each individual line touched
   diag_counts <- ext_raw |>
     group_by(ID) |>
-    summarise(n_cells_intersected = n(), .groups = "drop")
+    summarise(n_cells_intersected = dplyr::n(), .groups = "drop")
   
   # 7. Merge and Extract
   final_output <- ext_raw |>
@@ -381,22 +376,21 @@ extract_roms_by_month <- function(f, year_subset) {
     left_join(diag_counts, by = "ID") |>
     # Filter out cases where the point fell outside the raster extent entirely
     filter(!is.na(cell))
+
+    # Guard against all transects falling outside the raster
+    if (nrow(final_output) == 0) return(NULL)
   
-  # 4. Extract specific month value using matrix indexing
+  # 8. Extract specific month value using matrix indexing
   # We use the Month column from your survey data to pick the right ROMS column
-  final_output <- final_output |>
-    mutate(
-      roms_value = sapply(1:n(), function(i) {
-        month_key <- as.character(Month[i])
-        if (month_key %in% names(r)) {
-          return(.[i, month_key])
-        } else {
-          return(NA)
-        }
-      })
-    )
+  month_keys <- as.character(as.numeric(as.character(final_output$Month)))
+  col_idx <- match(month_keys, names(final_output))
+  row_idx <- seq_len(nrow(final_output))
   
-  # 5. Cleanup and Date Shielding
+  # Matrix subsetting [row, col] extracts exact cell values as a clean vector
+  final_output$roms_value <- as.numeric(
+    as.matrix(final_output)[cbind(row_idx, col_idx)])
+  
+  # 9. Cleanup and Date Shielding
   final_output <- final_output |>
     # Remove the 12 month columns to keep it tidy
     select(-matches("^[0-9]+$")) |> 
