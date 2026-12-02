@@ -214,7 +214,12 @@ sort(unique(comb.dat1999.2014.sf$Month))
 # [1] 1 2 3 4 5 6 7 8 9
 
 comb.dat1999.2014.sf <- comb.dat1999.2014.sf |>
-  mutate(Season = "Summer")
+   mutate(Season = case_when(
+           Month %in% c(3:5) ~ "Spring",
+           Month %in% c(6:9) ~ "Summer",
+           Month %in% c(10:11) ~ "Fall",
+           Month %in% c(1:2,12) ~ "Winter")
+  )
 
 dim(comb.dat1999.2014.sf)
 # 1255  67
