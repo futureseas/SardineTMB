@@ -46,3 +46,10 @@ Final.Results/
 # Non ownership data and / or restricted 
 # --------------------------------------
 Data/IPES plus Historic Surveys Canada/
+
+#--------------------------------------
+# Post processing
+#--------------------------------------
+Split.raw.data.into.NorthSouthDomain.R
+
+

@@ -106,7 +106,7 @@ options(
 aea_custom <- "+proj=aea +lat_1=30 +lat_2=50 +lat_0=40 +lon_0=-124.5 +datum=WGS84 +units=m +no_defs"
 
 # High res coastal boundary from NOAA
-land.barrier <- read_sf(here("Data", "Shapefiles",
+land.barrier <- read_sf(here("LandBarrier",
                              "land.barrier.shp"))
 
 # Load YearSeason gaps to fill

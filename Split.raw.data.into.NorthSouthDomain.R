@@ -26,3 +26,7 @@ splitArea.unfilteredCPSData.df <- unfilteredCPSData.sf |>
          region = ifelse(mid_lat > CapeBlanco[,2], "North", "South")
   )
 
+fwrite(splitArea.unfilteredCPSData.df,
+       here(dir, 
+            "splitArea.unfilteredCPSData.csv"), 
+       sep = ",")
